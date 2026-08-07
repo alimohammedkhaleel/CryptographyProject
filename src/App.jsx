@@ -416,11 +416,7 @@ function App() {
           <h2 className="head-3" ref={head3Ref}> crypto</h2>
         </div>
         <div className="content-wrapper">
-          <motion.div
-            initial="offscreen"
-            whileInView="onscreen"
-            viewport={{ once: true, amount: 0.5 }}
-            variants={parentanimate} className="parent">
+          <div className="parent">
             <div className="header">
               <img src={logo} alt="App Logo" className="logo" />
               <button className="toggle-btn" onClick={toggleSidebar}>
@@ -501,10 +497,9 @@ function App() {
               {/* SHA-1 Form */}
               <motion.div
                 id='sha-1'
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.05 }}
-                variants={formVariants}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.1 }}
                 className="crypto-form sha1-form"
               >
                 <motion.h3 variants={formItemVariants}>
@@ -542,10 +537,9 @@ function App() {
               {/* RSA Form */}
               <motion.div
                 id='rsa'
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.05 }}
-                variants={formVariants}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
                 className="crypto-form rsa-form"
               >
                 <motion.h3 variants={formItemVariants}>
@@ -603,10 +597,9 @@ function App() {
               {/* CTR Form */}
               <motion.div
                 id='ctr'
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.05 }}
-                variants={formVariants}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.3 }}
                 className="crypto-form ctr-form"
               >
                 <motion.h3 variants={formItemVariants}>
@@ -632,16 +625,15 @@ function App() {
                     />
                   </motion.div>
                   
-                  <motion.div className="button-group" variants={formItemVariants}>
-                    <button type="submit" className="encrypt-btn">
-                      <FontAwesomeIcon icon={faLock} /> Encrypt
-                    </button>
-                    {ctrOutput && (
-                      <button type="button" className="decrypt-btn" onClick={handleCtrDecrypt}>
-                        <FontAwesomeIcon icon={faUnlock} /> Decrypt
-                      </button>
-                    )}
-                  </motion.div>
+                  <motion.button type="submit" className="encrypt-btn" style={{ marginTop: '10px' }}>
+                    <FontAwesomeIcon icon={faLock} /> Encrypt
+                  </motion.button>
+
+                  {ctrOutput && (
+                    <motion.button type="button" className="decrypt-btn" onClick={handleCtrDecrypt} style={{ marginTop: '10px', marginLeft: '10px' }}>
+                      <FontAwesomeIcon icon={faUnlock} /> Decrypt
+                    </motion.button>
+                  )}
                   
                   <motion.div className="form-group output-group" variants={formItemVariants}>
                     <label>Encrypted Output (Base64):</label>
@@ -670,16 +662,15 @@ function App() {
               <span>t</span>
               <span>o</span>
             </div>
-          </motion.div>
+          </div>
 
           {/* Right Cards */}
           <div className="right-cards">
             <motion.div
               className="right-card rcard-1"
-              initial="offscreen"
-              whileInView="onscreen"
-              viewport={{ once: true, amount: 0.05 }}
-              variants={cardVariants}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
             >
               <span>s</span>
               <span>h</span>
@@ -690,10 +681,9 @@ function App() {
 
             <motion.div
               className="right-card rcard-2"
-              initial="offscreen"
-              whileInView="onscreen"
-              viewport={{ once: true, amount: 0.05 }}
-              variants={cardVariants2}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
             >
               <span>R</span>
               <span>S</span>
