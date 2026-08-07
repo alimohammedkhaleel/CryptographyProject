@@ -251,67 +251,43 @@ function App() {
   
     return () => clearTimeout(timer);
   }, []);
-  const sha1FormRef = useRef(null);
-  const rsaFormRef = useRef(null);
-  const ctrFormRef = useRef(null);
-
-  // عناصر التحكم في الحركة
-  const sha1Controls = useAnimation();
-  const rsaControls = useAnimation();
-  const ctrControls = useAnimation();
-
-  // استخدام useInView لتتبع ظهور العناصر
-  const sha1InView = useInView(sha1FormRef, { once: false });
-  const rsaInView = useInView(rsaFormRef, { once: false });
-  const ctrInView = useInView(ctrFormRef, { once: false });
-
-  // تأثيرات الحركة للنماذج الرئيسية
-  useEffect(() => {
-    if (sha1InView) sha1Controls.start("visible");
-    else sha1Controls.start("hidden");
-  }, [sha1InView, sha1Controls]);
-
-  useEffect(() => {
-    if (rsaInView) rsaControls.start("visible");
-    else rsaControls.start("hidden");
-  }, [rsaInView, rsaControls]);
-
-  useEffect(() => {
-    if (ctrInView) ctrControls.start("visible");
-    else ctrControls.start("hidden");
-  }, [ctrInView, ctrControls]);
-
-  // تعريف متغيرات الحركة للنماذج الرئيسية
-  const formContainerVariants = {
-    hidden: { opacity: 0, y: 20 },
+  // Motion variants
+  const formVariants = {
+    hidden: { opacity: 0, y: 30 },
     visible: {
       opacity: 1,
       y: 0,
-    
+      transition: { duration: 0.6, ease: "easeOut" }
     }
   };
 
-  // تعريف متغيرات الحركة للعناصر الداخلية
   const formItemVariants = {
-    hidden: { opacity: 0, y: 20 },
+    hidden: { opacity: 0, y: 15 },
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 1 }
+      transition: { duration: 0.4 }
     }
   };
+
   const handleNavClick = (e, sectionId) => {
     e.preventDefault();
     const element = document.getElementById(sectionId);
-    const mainContent = document.querySelector('.main-content'); // تحديد الحاوية القابلة للتمرير
+    const mainContent = document.querySelector('.main-content');
   
-    if (element && mainContent) {
-      mainContent.scrollTo({
-        top: element.offsetTop - mainContent.offsetTop, // حساب الموضع النسبي داخل الحاوية
-        behavior: 'smooth',
-      });
+    if (element) {
+      if (window.innerWidth <= 768) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setIsSidebarOpen(false);
+      } else if (mainContent) {
+        mainContent.scrollTo({
+          top: element.offsetTop - mainContent.offsetTop,
+          behavior: 'smooth',
+        });
+      }
     }
   };
+
   // Desktop: true = sidebar visible/open, false = collapsed
   // Mobile: true = sidebar shown (overlay), false = hidden
   const [isSidebarOpen, setIsSidebarOpen] = useState(window.innerWidth > 768);
@@ -524,216 +500,212 @@ function App() {
 
               {/* SHA-1 Form */}
               <motion.div
-               id='sha-1'
-        ref={sha1FormRef}
-        initial="hidden"
-        animate={sha1Controls}
-        variants={formContainerVariants}
-        className="crypto-form sha1-form"
-       
-      >
-        <motion.h3 variants={formItemVariants}>
-          <FontAwesomeIcon icon={faShieldAlt} /> SHA-1 Hash
-        </motion.h3>
-        
-        <motion.form variants={formItemVariants} onSubmit={handleSha1Submit}>
-          <motion.div className="form-group" variants={formItemVariants}>
-            <label>Plain Text:</label>
-            <textarea
-              value={sha1Input}
-              onChange={(e) => setSha1Input(e.target.value)}
-              placeholder="Enter text to hash"
-            />
-          </motion.div>
-          
-          <motion.button 
-            type="submit" 
-            className="encrypt-btn"
-            variants={formItemVariants}
-          >
-            Hash
-          </motion.button>
-          
-          <motion.div 
-            className="form-group output-group"
-            variants={formItemVariants}
-          >
-            <label>SHA-1 Hash:</label>
-            <div className="output">{sha1Output}</div>
-          </motion.div>
-        </motion.form>
-      </motion.div>
+                id='sha-1'
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.05 }}
+                variants={formVariants}
+                className="crypto-form sha1-form"
+              >
+                <motion.h3 variants={formItemVariants}>
+                  <FontAwesomeIcon icon={faShieldAlt} /> SHA-1 Hash
+                </motion.h3>
+                
+                <motion.form variants={formItemVariants} onSubmit={handleSha1Submit}>
+                  <motion.div className="form-group" variants={formItemVariants}>
+                    <label>Plain Text:</label>
+                    <textarea
+                      value={sha1Input}
+                      onChange={(e) => setSha1Input(e.target.value)}
+                      placeholder="Enter text to hash"
+                    />
+                  </motion.div>
+                  
+                  <motion.button 
+                    type="submit" 
+                    className="encrypt-btn"
+                    variants={formItemVariants}
+                  >
+                    Hash
+                  </motion.button>
+                  
+                  <motion.div 
+                    className="form-group output-group"
+                    variants={formItemVariants}
+                  >
+                    <label>SHA-1 Hash:</label>
+                    <div className="output">{sha1Output}</div>
+                  </motion.div>
+                </motion.form>
+              </motion.div>
 
-      {/* RSA Form */}
-      <motion.div
-       id='rsa'
-        ref={rsaFormRef}
-        initial="hidden"
-        animate={rsaControls}
-        variants={formContainerVariants}
-        className="crypto-form rsa-form"
-       
-      >
-        <motion.h3 variants={formItemVariants}>
-          <FontAwesomeIcon icon={faNetworkWired} /> RSA Encryption
-        </motion.h3>
-        
-        <motion.form variants={formItemVariants} onSubmit={handleRsaSubmit}>
-          <motion.div className="form-group" variants={formItemVariants}>
-            <label>Plain Text:</label>
-            <textarea
-              value={rsaInput}
-              onChange={(e) => setRsaInput(e.target.value)}
-              placeholder="Enter text to encrypt"
-            />
+              {/* RSA Form */}
+              <motion.div
+                id='rsa'
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.05 }}
+                variants={formVariants}
+                className="crypto-form rsa-form"
+              >
+                <motion.h3 variants={formItemVariants}>
+                  <FontAwesomeIcon icon={faNetworkWired} /> RSA Encryption
+                </motion.h3>
+                
+                <motion.form variants={formItemVariants} onSubmit={handleRsaSubmit}>
+                  <motion.div className="form-group" variants={formItemVariants}>
+                    <label>Plain Text:</label>
+                    <textarea
+                      value={rsaInput}
+                      onChange={(e) => setRsaInput(e.target.value)}
+                      placeholder="Enter text to encrypt"
+                    />
+                  </motion.div>
+                  
+                  <motion.div className="key-info" variants={formItemVariants}>
+                    <p>Public Key: e={rsaKeys.publicKey.e.toString()}, n={rsaKeys.publicKey.n.toString()}</p>
+                    <p>Private Key: d={rsaKeys.privateKey.d.toString()}, n={rsaKeys.privateKey.n.toString()}</p>
+                    <motion.button 
+                      type="button" 
+                      className="generate-key-btn" 
+                      onClick={generateNewRsaKeys}
+                      variants={formItemVariants}
+                    >
+                      Generate New Keys
+                    </motion.button>
+                  </motion.div>
+                  
+                  <motion.div className="button-group" variants={formItemVariants}>
+                    <button type="submit" className="encrypt-btn">
+                      <FontAwesomeIcon icon={faLock} /> Encrypt
+                    </button>
+                    {rsaOutput && (
+                      <button type="button" className="decrypt-btn" onClick={handleRsaDecrypt}>
+                        <FontAwesomeIcon icon={faUnlock} /> Decrypt
+                      </button>
+                    )}
+                  </motion.div>
+                  
+                  <motion.div className="form-group output-group" variants={formItemVariants}>
+                    <label>Encrypted Message:</label>
+                    <div className="output">{rsaOutput}</div>
+                  </motion.div>
+                  
+                  {rsaDecrypted && (
+                    <motion.div className="form-group output-group" variants={formItemVariants}>
+                      <label>Decrypted Message:</label>
+                      <div className="output decrypted">{rsaDecrypted}</div>
+                    </motion.div>
+                  )}
+                </motion.form>
+              </motion.div>
+
+              {/* CTR Form */}
+              <motion.div
+                id='ctr'
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.05 }}
+                variants={formVariants}
+                className="crypto-form ctr-form"
+              >
+                <motion.h3 variants={formItemVariants}>
+                  <FontAwesomeIcon icon={faBolt} /> CTR Mode Encryption
+                </motion.h3>
+                
+                <motion.form variants={formItemVariants} onSubmit={handleCtrSubmit}>
+                  <motion.div className="form-group" variants={formItemVariants}>
+                    <label>Plain Text:</label>
+                    <textarea
+                      value={ctrInput}
+                      onChange={(e) => setCtrInput(e.target.value)}
+                      placeholder="Enter text to encrypt"
+                    />
+                  </motion.div>
+                  
+                  <motion.div className="form-group" variants={formItemVariants}>
+                    <label>Encryption Key:</label>
+                    <input
+                      type="text"
+                      value={ctrKey}
+                      onChange={(e) => setCtrKey(e.target.value)}
+                    />
+                  </motion.div>
+                  
+                  <motion.div className="button-group" variants={formItemVariants}>
+                    <button type="submit" className="encrypt-btn">
+                      <FontAwesomeIcon icon={faLock} /> Encrypt
+                    </button>
+                    {ctrOutput && (
+                      <button type="button" className="decrypt-btn" onClick={handleCtrDecrypt}>
+                        <FontAwesomeIcon icon={faUnlock} /> Decrypt
+                      </button>
+                    )}
+                  </motion.div>
+                  
+                  <motion.div className="form-group output-group" variants={formItemVariants}>
+                    <label>Encrypted Output (Base64):</label>
+                    <div className="output">{ctrOutput}</div>
+                  </motion.div>
+                  
+                  {ctrDecrypted && (
+                    <motion.div className="form-group output-group" variants={formItemVariants}>
+                      <label>Decrypted Message:</label>
+                      <div className="output decrypted">{ctrDecrypted}</div>
+                    </motion.div>
+                  )}
+                </motion.form>
+              </motion.div>
+
+            </div>
+
+            <div className="footer" >
+              <span>c</span>
+              <span>T</span>
+              <span>r</span>
+              <span>c</span>
+              <span>r</span>
+              <span>y</span>
+              <span>p</span>
+              <span>t</span>
+              <span>o</span>
+            </div>
           </motion.div>
-          
-          <motion.div className="key-info" variants={formItemVariants}>
-            <p>Public Key: e={rsaKeys.publicKey.e.toString()}, n={rsaKeys.publicKey.n.toString()}</p>
-            <p>Private Key: d={rsaKeys.privateKey.d.toString()}, n={rsaKeys.privateKey.n.toString()}</p>
-            <motion.button 
-              type="button" 
-              className="generate-key-btn" 
-              onClick={generateNewRsaKeys}
-              variants={formItemVariants}
+
+          {/* Right Cards */}
+          <div className="right-cards">
+            <motion.div
+              className="right-card rcard-1"
+              initial="offscreen"
+              whileInView="onscreen"
+              viewport={{ once: true, amount: 0.05 }}
+              variants={cardVariants}
             >
-              Generate New Keys
-            </motion.button>
-          </motion.div>
-          
-          <motion.div className="button-group" variants={formItemVariants}>
-            <button type="submit" className="encrypt-btn">
-              <FontAwesomeIcon icon={faLock} /> Encrypt
-            </button>
-            {rsaOutput && (
-              <button type="button" className="decrypt-btn" onClick={handleRsaDecrypt}>
-                <FontAwesomeIcon icon={faUnlock} /> Decrypt
-              </button>
-            )}
-          </motion.div>
-          
-          <motion.div className="form-group output-group" variants={formItemVariants}>
-            <label>Encrypted Message:</label>
-            <div className="output">{rsaOutput}</div>
-          </motion.div>
-          
-          {rsaDecrypted && (
-            <motion.div className="form-group output-group" variants={formItemVariants}>
-              <label>Decrypted Message:</label>
-              <div className="output decrypted">{rsaDecrypted}</div>
+              <span>s</span>
+              <span>h</span>
+              <span>A</span>
+              <span>-</span>
+              <span>1</span>
             </motion.div>
-          )}
-        </motion.form>
-      </motion.div>
 
-      {/* CTR Form */}
-      <motion.div
-      id='ctr'
-        ref={ctrFormRef}
-        initial="hidden"
-        animate={ctrControls}
-        variants={formContainerVariants}
-        className="crypto-form ctr-form"
-        
-      >
-        <motion.h3 variants={formItemVariants}>
-          <FontAwesomeIcon icon={faBolt} /> CTR Mode Encryption
-        </motion.h3>
-        
-        <motion.form variants={formItemVariants} onSubmit={handleCtrSubmit}>
-          <motion.div className="form-group" variants={formItemVariants}>
-            <label>Plain Text:</label>
-            <textarea
-              value={ctrInput}
-              onChange={(e) => setCtrInput(e.target.value)}
-              placeholder="Enter text to encrypt"
-            />
-          </motion.div>
-          
-          <motion.div className="form-group" variants={formItemVariants}>
-            <label>Encryption Key:</label>
-            <input
-              type="text"
-              value={ctrKey}
-              onChange={(e) => setCtrKey(e.target.value)}
-            />
-          </motion.div>
-          
-          <motion.div className="button-group" variants={formItemVariants}>
-            <button type="submit" className="encrypt-btn">
-              <FontAwesomeIcon icon={faLock} /> Encrypt
-            </button>
-            {ctrOutput && (
-              <button type="button" className="decrypt-btn" onClick={handleCtrDecrypt}>
-                <FontAwesomeIcon icon={faUnlock} /> Decrypt
-              </button>
-            )}
-          </motion.div>
-          
-          <motion.div className="form-group output-group" variants={formItemVariants}>
-            <label>Encrypted Output (Base64):</label>
-            <div className="output">{ctrOutput}</div>
-          </motion.div>
-          
-          {ctrDecrypted && (
-            <motion.div className="form-group output-group" variants={formItemVariants}>
-              <label>Decrypted Message:</label>
-              <div className="output decrypted">{ctrDecrypted}</div>
+            <motion.div
+              className="right-card rcard-2"
+              initial="offscreen"
+              whileInView="onscreen"
+              viewport={{ once: true, amount: 0.05 }}
+              variants={cardVariants2}
+            >
+              <span>R</span>
+              <span>S</span>
+              <span>A</span>
+              <span>c</span>
+              <span>r</span>
+              <span>y</span>
+              <span>t</span>
+              <span>o</span>
             </motion.div>
-          )}
-        </motion.form>
-      </motion.div>
-
+          </div>
         </div>
-
-        <div className="footer" >
-          <span>c</span>
-          <span>T</span>
-          <span>r</span>
-          <span>c</span>
-          <span>r</span>
-          <span>y</span>
-          <span>p</span>
-          <span>t</span>
-          <span>o</span>
-        </div>
-      </motion.div>
-
-      {/* Right Cards */}
-      <div className="right-cards">
-        <motion.div
-          className="right-card rcard-1"
-          initial="offscreen"
-          whileInView="onscreen"
-          viewport={{ once: true, amount: 0.5 }}
-          variants={cardVariants}
-        >
-          <span>s</span>
-          <span>h</span>
-          <span>A</span>
-          <span>-</span>
-          <span>1</span>
-        </motion.div>
-
-        <motion.div
-          className="right-card rcard-2"
-          initial="offscreen"
-          whileInView="onscreen"
-          viewport={{ once: true, amount: 0.5 }}
-          variants={cardVariants2}
-          transition={{ delay: 0.2 }}
-        >
-          <span>R</span>
-          <span>S</span>
-          <span>A</span>
-          <span>c</span>
-          <span>r</span>
-          <span>y</span>
-          <span>t</span>
-          <span>o</span>
-        </motion.div>
-      </div>
-    </div >
       <MainFooter />
       </div >
       </div>
