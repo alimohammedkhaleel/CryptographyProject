@@ -20,10 +20,10 @@ import {
 import logo from './assets/crypto.jpeg';
 
 
-// Animation variants
+// Animation variants for smooth entrance without horizontal shift
 const cardVariants = {
   offscreen: {
-    y: 100,
+    y: 40,
     opacity: 0
   },
   onscreen: {
@@ -31,43 +31,41 @@ const cardVariants = {
     opacity: 1,
     transition: {
       type: "spring",
-      bounce: 0.4,
-      duration: 1,
-      delay: 7
+      bounce: 0.3,
+      duration: 0.8,
+      delay: 0.2
     }
   }
 };
+
 const cardVariants2 = {
   offscreen: {
-    x: 100,
+    y: 40,
     opacity: 0
   },
   onscreen: {
-    x: 0,
+    y: 0,
     opacity: 1,
     transition: {
       type: "spring",
-      bounce: 0.4,
-      duration: 1,
-      delay: 8
+      bounce: 0.3,
+      duration: 0.8,
+      delay: 0.4
     }
   }
 };
 
-
 const parentanimate = {
   offscreen: {
-    x: -100,
-    opacity: 0
+    opacity: 0,
+    y: 20
   },
   onscreen: {
-    x: 0,
     opacity: 1,
+    y: 0,
     transition: {
-      type: spring,
-      bounce: 0.4,
-      duration: 1,
-      delay: 9
+      duration: 0.6,
+      ease: "easeOut"
     }
   }
 };
@@ -221,23 +219,21 @@ function App() {
     gsap.to(centerTextRef.current, {
       opacity: 1,
       scale: 1,
-      duration: 1.5,
+      duration: 1.2,
       ease: "power2.out",
-      delay: 0.5
+      delay: 0.3
     });
   
-    // 2. بعد 3 ثواني، تكبير النص ثم تغيير الخلفية
-    setTimeout(() => {
-      // تكبير النص
+    // 2. بعد 2.5 ثانية، تكبير النص ثم تغيير الخلفية واختفائه
+    const timer = setTimeout(() => {
       gsap.to(centerTextRef.current, {
-        scale: 1.15,
-        duration: 1,
+        scale: 1.1,
+        duration: 0.8,
         ease: "power2.out",
         onComplete: () => {
-          // اختفاء النص
           gsap.to(centerTextRef.current, {
             opacity: 0,
-            duration: 0.8,
+            duration: 0.6,
             ease: "power2.in",
             onComplete: () => {
               setAnimationStage('main-content');
@@ -246,26 +242,15 @@ function App() {
         }
       });
   
-      // تغيير الخلفية
       gsap.to(backgroundRef.current, {
         backgroundColor: "#ffffa8",
-        duration: 1.5,
+        duration: 1.2,
         ease: "power2.inOut"
       });
-    }, 3000);
+    }, 2500);
   
-    // 3. ظهور المحتوى الرئيسي
-    if (animationStage === 'main-content') {
-      gsap.from(mainContentRef.current, {
-        opacity: 0,
-        y: 50,
-        duration: 1,
-        ease: "power2.out",
-        delay: 0.5
-      });
-    }
-    
-  }, [animationStage]);
+    return () => clearTimeout(timer);
+  }, []);
   const sha1FormRef = useRef(null);
   const rsaFormRef = useRef(null);
   const ctrFormRef = useRef(null);
@@ -414,50 +399,20 @@ function App() {
 
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-  
-    // الانتظار حتى يتم تحميل DOM بالكامل
-    const timer = setTimeout(() => {
+    if (animationStage === 'main-content') {
       if (head1Ref.current && head2Ref.current && head3Ref.current) {
         gsap.fromTo([head1Ref.current, head3Ref.current],
-          {
-            opacity: 0,
-            y: -100
-          },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 1,
-            delay:5,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: head1Ref.current,
-              start: "top 80%",
-              toggleActions: "play none none none"
-            }
-          }
+          { opacity: 0, y: -30 },
+          { opacity: 1, y: 0, duration: 0.8, delay: 0.1, ease: "power2.out" }
         );
   
         gsap.fromTo(head2Ref.current,
-          { opacity: 0, y: -100 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 1,
-            delay: 5.7,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: head2Ref.current,
-              start: "top 80%",
-              toggleActions: "play none none none"
-            }
-          }
+          { opacity: 0, y: -30 },
+          { opacity: 1, y: 0, duration: 0.8, delay: 0.3, ease: "power2.out" }
         );
       }
-    }, 200); // تأخير بسيط لضمان تحميل DOM
-  
-    return () => clearTimeout(timer);
-  }, []);
+    }
+  }, [animationStage]);
   return (
     <>
     
