@@ -1,3 +1,9 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
 body,
 html {
     margin: 0;
@@ -8,7 +14,6 @@ html {
     color: #000200;
     overflow-x: hidden;
     scroll-behavior: smooth;
-    
 }
 ::selection{
     background-color: #ffd4d5;
@@ -23,13 +28,15 @@ html {
     display: flex;
     flex-direction: row;
     justify-content: space-around;
-    padding: 0 7vw;
+    padding: 0 4vw;
     align-items: center;
-    
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .head-1 {
     flex: 1;
+    min-width: 80px;
     text-align: left;
     font-family: "Brush Script MT", cursive;
     font-size: 2rem;
@@ -39,14 +46,16 @@ html {
     border: 1px solid #000200;
     color: #ffd4d5;
     border-radius: 20px;
-    padding: 8px 10vw 8px 10vw;
+    padding: 8px 5vw;
     background-color: #000200;
-    margin: 0 10px;
+    margin: 0 6px;
     white-space: nowrap;
+    text-align: center;
 }
 
 .head-3 {
     flex: 1;
+    min-width: 80px;
     text-align: right;
     font-family: "Brush Script MT", cursive;
     font-size: 2rem;
@@ -289,6 +298,8 @@ html {
     border: 1px solid #444;
     background: #16213e;
     color: white;
+    box-sizing: border-box;
+    max-width: 100%;
 }
 
 .encrypt-btn {
@@ -394,7 +405,7 @@ html {
 .content-wrapper {
     display: flex;
     gap: 20px;
-    margin: 0 3vh 3vh 3vw;
+    margin: 0 2vw 3vh 2vw;
     height: calc(93vh - 70px);
 }
 
@@ -405,6 +416,7 @@ html {
     display: grid;
     grid-template-columns: auto 1fr;
     grid-template-rows: auto 1fr auto auto;
+    min-width: 0;
 }
 
 .right-cards {
@@ -469,6 +481,12 @@ html {
 @media (max-width: 992px) {
     .content-wrapper {
         flex-direction: column;
+        height: auto;
+        min-height: auto;
+    }
+    
+    .parent {
+        height: auto;
     }
     
     .right-cards {
@@ -484,7 +502,22 @@ html {
 
 @media (max-width: 768px) {
     .content-wrapper {
-        margin: 0 15px 3vh 15px;
+        margin: 0 10px 20px 10px;
+        height: auto;
+        min-height: auto;
+    }
+
+    .parent {
+        height: auto;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        border-radius: 10px 10px 0 0;
     }
     
     .right-cards {
@@ -493,8 +526,8 @@ html {
     
     .sidebar {
         position: fixed !important;
-        top: 0 ;
-        right: 0 ;
+        top: 0;
+        right: 0;
         height: 100vh;
         z-index: 1000;
         transform: translateX(100%);
@@ -508,17 +541,13 @@ html {
 
     .sidebar.collapsed {
         width: 250px;
-        transform: translateX(100%) ;
+        transform: translateX(100%);
     }
 
     .main-content {
         grid-column: 1 / -1;
-        padding: 1rem;
-    }
-
-    .header {
-        position: relative;
-        z-index: 100;
+        padding: 0.75rem;
+        width: 100%;
     }
 
     .toggle-btn {
@@ -530,15 +559,42 @@ html {
         top: 10px;
         left: 10px;
     }
+
+    .crypto-form {
+        width: 100%;
+        margin-top: 3vh;
+    }
+
+    .about-section {
+        width: 100%;
+    }
+
+    .about-features {
+        grid-template-columns: 1fr;
+    }
+
+    .button-group {
+        flex-wrap: wrap;
+    }
+
+    .head-1,
+    .head-3 {
+        font-size: 1.4rem;
+    }
+
+    .head-2 {
+        font-size: 0.85rem;
+        padding: 6px 12px;
+    }
 }
 
 @media (max-width: 480px) {
     .right-card {
-        padding: 15px;
+        padding: 12px;
     }
     
     .right-card h4 {
-        font-size: 1rem;
+        font-size: 0.95rem;
     }
     
     .right-card p {
@@ -546,20 +602,54 @@ html {
     }
     
     .header h2 {
-        font-size: 1.2rem;
+        font-size: 1.1rem;
     }
 
     .main-content h1 {
-        font-size: 1.5rem;
+        font-size: 1.4rem;
     }
 
     .sidebar {
-        width: 220px;
+        width: 200px;
+    }
+
+    .head-1,
+    .head-3 {
+        font-size: 1.1rem;
+        min-width: 60px;
     }
 
     .head-2 {
-        font-size: 0.9rem;
-        padding: 11px;
+        font-size: 0.75rem;
+        padding: 5px 10px;
+    }
+
+    .main-header {
+        padding: 0 2vw;
+        gap: 4px;
+    }
+
+    .logo {
+        height: 45px;
+    }
+
+    .rcard-1 span,
+    .rcard-2 span {
+        font-size: 1.5rem;
+    }
+
+    .about-section h2 {
+        font-size: 1.4rem;
+    }
+
+    .crypto-form h3 {
+        font-size: 1rem;
+    }
+
+    .encrypt-btn,
+    .decrypt-btn {
+        padding: 8px 14px;
+        font-size: 0.85rem;
     }
 }
 

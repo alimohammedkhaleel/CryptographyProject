@@ -327,7 +327,9 @@ function App() {
       });
     }
   };
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(window.innerWidth > 768);
+  // Desktop: true = sidebar visible/open, false = collapsed
+  // Mobile: true = sidebar shown (overlay), false = hidden
+  const [isSidebarOpen, setIsSidebarOpen] = useState(window.innerWidth > 768);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
 
   // SHA-1 State
@@ -387,18 +389,23 @@ function App() {
 
   useEffect(() => {
     const handleResize = () => {
-      setIsMobile(window.innerWidth <= 768);
-      if (window.innerWidth > 768 && !isSidebarCollapsed) {
-        setIsSidebarCollapsed(true);
+      const mobile = window.innerWidth <= 768;
+      setIsMobile(mobile);
+      if (!mobile) {
+        // On desktop, default to open
+        setIsSidebarOpen(true);
+      } else {
+        // On mobile, always start hidden
+        setIsSidebarOpen(false);
       }
     };
 
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [isSidebarCollapsed]);
+  }, []);
 
   const toggleSidebar = () => {
-    setIsSidebarCollapsed(!isSidebarCollapsed);
+    setIsSidebarOpen(prev => !prev);
   };
 
   const head1Ref = useRef(null);
@@ -486,11 +493,35 @@ function App() {
             <div className="header">
               <img src={logo} alt="App Logo" className="logo" />
               <button className="toggle-btn" onClick={toggleSidebar}>
-                <FontAwesomeIcon icon={faBars} />
+                <FontAwesomeIcon icon={isMobile && isSidebarOpen ? faTimes : faBars} />
               </button>
             </div>
 
-            <div className={`sidebar ${isSidebarCollapsed && !isMobile ? 'collapsed' : (isSidebarCollapsed && isMobile ? 'show' : '')}`} id="sidebar">
+            {/* Mobile overlay backdrop */}
+            {isMobile && isSidebarOpen && (
+              <div
+                style={{
+                  position: 'fixed', top: 0, left: 0,
+                  width: '100%', height: '100%',
+                  background: 'rgba(0,0,0,0.4)',
+                  zIndex: 999
+                }}
+                onClick={toggleSidebar}
+              />
+            )}
+
+            {/* Sidebar:
+                Desktop: isSidebarOpen=true → no class (visible), isSidebarOpen=false → 'collapsed'
+                Mobile:  isSidebarOpen=true → 'show',             isSidebarOpen=false → no class (hidden by default)
+            */}
+            <div
+              className={`sidebar${
+                isMobile
+                  ? (isSidebarOpen ? ' show' : '')
+                  : (isSidebarOpen ? '' : ' collapsed')
+              }`}
+              id="sidebar"
+            >
               <button className="toggle-btn" onClick={toggleSidebar}>
                 <FontAwesomeIcon icon={faTimes} />
               </button>
@@ -512,7 +543,7 @@ function App() {
               </a>
             </div>
 
-            <div className={`main-content ${isSidebarCollapsed && !isMobile ? 'collapsed' : ''}`}>
+            <div className={`main-content${!isMobile && !isSidebarOpen ? ' collapsed' : ''}`}>
               <div className="about-section" id='about'>
                 <h2>About Cryptography</h2>
                 <p>Cryptocurrencies are digital assets that rely on blockchain technology to secure financial transactions and control the creation of new units.</p>
